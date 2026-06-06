@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExecuView Point - Dashboard Executivo</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Chart.js for interactive Power BI-like visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+        }
+        .pb-card {
+            background: #ffffff;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            border-top: 4px solid #118d95;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Top Navigation / Filter Bar (Power BI Style) -->
+    <header class="bg-[#1f2937] text-white px-6 py-4 flex flex-col md:flex-row justify-between items-center shadow-md">
+        <div>
+            <h1 class="text-xl font-bold tracking-wide flex items-center gap-2">
+                <span class="text-[#f2c811]">📊</span> ExecuView Point
+            </h1>
+            <p class="text-xs text-gray-400">Dashboard de Performance Executiva</p>
+        </div>
+        
+        <!-- Filters Area -->
+        <div class="flex flex-wrap gap-3 mt-4 md:mt-0 items-center text-sm">
+            <div>
+                <label class="block text-xs text-gray-400">Período</label>
+                <select id="periodFilter" class="bg-gray-700 text-white rounded px-3 py-1.5 border border-gray-600 focus:outline-none focus:border-[#118d95]">
+                    <option value="ano">Ano Atual (2026)</option>
+                    <option value="trimestre">Último Trimestre</option>
+                    <option value="mes">Último Mês</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs text-gray-400">Região</label>
+                <select id="regionFilter" class="bg-gray-700 text-white rounded px-3 py-1.5 border border-gray-600 focus:outline-none focus:border-[#118d95]">
+                    <option value="todas">Todas as Regiões</option>
+                    <option value="sul">Sudeste/Sul</option>
+                    <option value="nordeste">Norte/Nordeste</option>
+                </select>
+            </div>
+            <button onclick="refreshData()" class="bg-[#118d95] hover:bg-[#0e7278] text-white font-medium px-4 py-2 rounded transition-colors shadow mt-4 md:mt-0">
+                Atualizar Dados
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="p-6 max-w-7xl mx-auto space-y-6">
+        
+        <!-- KPI Cards Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Card 1 -->
+            <div class="pb-card p-4 flex flex-col justify-between">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Faturamento Total</span>
+                <div class="my-2">
+                    <span class="text-2xl font-bold text-gray-900">R$ 1.248.500</span>
+                    <span class="text-xs font-bold text-green-600 block mt-1">▲ +12.4% vs mês ant.</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                    <div class="bg-green-500 h-1.5 rounded-full" style="width: 85%"></div>
+                </div>
+            </div>
+            
+            <!-- Card 2 -->
+            <div class="pb-card p-4 flex flex-col justify-between" style="border-top-color: #3599b8;">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Novos Clientes</span>
+                <div class="my-2">
+                    <span class="text-2xl font-bold text-gray-900">342</span>
+                    <span class="text-xs font-bold text-green-600 block mt-1">▲ +8.1% vs meta</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                    <div class="bg-[#3599b8] h-1.5 rounded-full" style="width: 72%"></div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="pb-card p-4 flex flex-col justify-between" style="border-top-color: #dfbf04;">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Ticket Médio</span>
+                <div class="my-2">
+                    <span class="text-2xl font-bold text-gray-900">R$ 3.650</span>
+                    <span class="text-xs font-bold text-red-500 block mt-1">▼ -1.5% vs ano ant.</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                    <div class="bg-[#dfbf04] h-1.5 rounded-full" style="width: 60%"></div>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="pb-card p-4 flex flex-col justify-between" style="border-top-color: #4f46e5;">
+                <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Margem Operacional</span>
+                <div class="my-2">
+                    <span class="text-2xl font-bold text-gray-900">24.8%</span>
+                    <span class="text-xs font-bold text-green-600 block mt-1">▲ Estável</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                    <div class="bg-indigo-600 h-1.5 rounded-full" style="width: 90%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Linear Chart (Evolution) -->
+            <div class="pb-card p-4 lg:col-span-2">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Evolução Mensal do Faturamento</h2>
+                    <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Realizado vs Meta</span>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="evolutionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Donut Chart (Distribution) -->
+            <div class="pb-card p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Faturamento por Categoria</h2>
+                </div>
+                <div class="h-64 relative flex justify-center items-center">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 & Detailed Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Bar Chart (Ranking) -->
+            <div class="pb-card p-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Top Vendedores / Unidades</h2>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="rankingChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Data Table Grid (Power BI style matrix) -->
+            <div class="pb-card p-4 lg:col-span-2 flex flex-col">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Detalhamento Operacional Consolidado</h2>
+                    <button class="text-xs text-[#118d95] hover:underline font-semibold">Exportar para Excel</button>
+                </div>
+                <div class="overflow-x-auto flex-grow">
+                    <table class="min-w-full divide-y divide-gray-200 text-xs text-left">
+                        <thead class="bg-gray-50 text-gray-600 uppercase font-medium">
+                            <tr>
+                                <th class="px-4 py-3">Filial / Centro</th>
+                                <th class="px-4 py-3 text-right">Meta Proposta</th>
+                                <th class="px-4 py-3 text-right">Valor Atingido</th>
+                                <th class="px-4 py-3 text-right">Atingimento (%)</th>
+                                <th class="px-4 py-3 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-gray-700">
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-2.5 font-medium">Diretoria SP - Matriz</td>
+                                <td class="px-4 py-2.5 text-right">R$ 500.000</td>
+                                <td class="px-4 py-2.5 text-right font-semibold">R$ 542.000</td>
+                                <td class="px-4 py-2.5 text-right text-green-600 font-semibold">108.4%</td>
+                                <td class="px-4 py-2.5 text-center"><span class="bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded-full font-bold">Excelente</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-2.5 font-medium">Unidade Rio de Janeiro</td>
+                                <td class="px-4 py-2.5 text-right">R$ 350.000</td>
+                                <td class="px-4 py-2.5 text-right font-semibold">R$ 338.000</td>
+                                <td class="px-4 py-2.5 text-right text-amber-600 font-semibold">96.5%</td>
+                                <td class="px-4 py-2.5 text-center"><span class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-bold">Na Meta</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-2.5 font-medium">Regional Sul (Curitiba)</td>
+                                <td class="px-4 py-2.5 text-right">R$ 200.000</td>
+                                <td class="px-4 py-2.5 text-right font-semibold">R$ 215.000</td>
+                                <td class="px-4 py-2.5 text-right text-green-600 font-semibold">107.5%</td>
+                                <td class="px-4 py-2.5 text-center"><span class="bg-green-100 text-green-800 text-[10px] px-2 py-0.5 rounded-full font-bold">Excelente</span></td>
+                            </tr>
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-4 py-2.5 font-medium">Regional Nordeste (Recife)</td>
+                                <td class="px-4 py-2.5 text-right">R$ 150.000</td>
+                                <td class="px-4 py-2.5 text-right font-semibold">R$ 123.500</td>
+                                <td class="px-4 py-2.5 text-right text-red-600 font-semibold">82.3%</td>
+                                <td class="px-4 py-2.5 text-center"><span class="bg-red-100 text-red-800 text-[10px] px-2 py-0.5 rounded-full font-bold">Abaixo</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Chart Initializations using Power BI color scheme (Teal, Blue, Amber, Slate) -->
+    <script>
+        // 1. Evolution Line/Bar Chart
+        const ctxEvolution = document.getElementById('evolutionChart').getContext('2d');
+        new Chart(ctxEvolution, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago'],
+                datasets: [
+                    {
+                        label: 'Faturamento Realizado',
+                        data: [120000, 135000, 142000, 138000, 155000, 162000, 148000, 148500],
+                        backgroundColor: '#118d95',
+                        borderRadius: 3
+                    },
+                    {
+                        label: 'Meta Planejada',
+                        data: [125000, 130000, 135000, 140000, 145000, 150000, 150000, 145000],
+                        type: 'line',
+                        borderColor: '#dfbf04',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#dfbf04',
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+                scales: { y: { beginAtZero: true, grid: { color: '#e5e7eb' } }, x: { grid: { display: false } } }
+            }
+        });
+
+        // 2. Category Donut Chart
+        const ctxCategory = document.getElementById('categoryChart').getContext('2d');
+        new Chart(ctxCategory, {
+            type: 'doughnut',
+            data: {
+                labels: ['SaaS / Assinaturas', 'Consultoria', 'Licenciamento', 'Suporte'],
+                datasets: [{
+                    data: [45, 25, 18, 12],
+                    backgroundColor: ['#118d95', '#3599b8', '#dfbf04', '#4b5563'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } },
+                cutout: '65%'
+            }
+        });
+
+        // 3. Ranking Horizontal Bar Chart
+        const ctxRanking = document.getElementById('rankingChart').getContext('2d');
+        new Chart(ctxRanking, {
+            type: 'radar',
+            data: {
+                labels: ['Qualidade', 'Volume', 'Retenção', 'Novas Contas', 'Margem', 'Satisfação'],
+                datasets: [{
+                    label: 'Média Operacional',
+                    data: [85, 78, 90, 65, 82, 88],
+                    backgroundColor: 'rgba(17, 141, 149, 0.2)',
+                    borderColor: '#118d95',
+                    pointBackgroundColor: '#118d95'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        function refreshData() {
+            alert('Filtros aplicados! Em um cenário de produção real integrado ao Power BI, esta função dispararia um gatilho de atualização (Refresh API) no seu banco de dados.');
+        }
+    </script>
+</body>
+</html>
